@@ -83,7 +83,7 @@ function App(){
     const insert=q.match(/insert\s+into\s+customers\s*\(\s*name\s*,\s*email\s*,\s*country\s*,\s*status\s*\)\s*values\s*\(\s*'([^']+)'\s*,\s*'([^']+)'\s*,\s*'([^']+)'\s*,\s*'([^']+)'\s*\)/i)
     if(insert){const row:Customer={id:Math.max(0,...crmRows.map(r=>r.id))+1,name:insert[1],email:insert[2],phone:'Not provided',country:insert[3],status:insert[4],source:'SQL insert',date:new Date().toISOString().slice(0,10)};setCrmRows(p=>[row,...p]);setSqlResult([row]);setSqlMessage('1 row inserted. The customer table has been updated.');setSqlCount(1);return}
     const update=q.match(/update\s+customers\s+set\s+status\s*=\s*'([^']+)'\s+where\s+id\s*=\s*(\d+)/i)
-    if(update){let changed=0;setCrmRows(p=>p.map(r=>{if(r.id===Number(update[2])){changed++;return {...r,status:update[1]}}return r}));setSqlResult(null);setSqlMessage(changed?'1 matching record updated.':'No customer found with that ID.');setSqlCount(changed);return}
+    if(update){const changed=crmRows.some(r=>r.id===Number(update[2]));if(changed)setCrmRows(p=>p.map(r=>r.id===Number(update[2])?{...r,status:update[1]}:r));setSqlResult(null);setSqlMessage(changed?'1 matching record updated.':'No customer found with that ID.');setSqlCount(changed?1:0);return}
     setSqlResult(null);setSqlMessage('This learning console supports SELECT, INSERT and UPDATE examples shown below. Check the syntax and try again.');setSqlCount(0)
   }
 
